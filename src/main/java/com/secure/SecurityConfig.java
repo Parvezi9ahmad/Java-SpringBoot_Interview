@@ -22,19 +22,20 @@ public class SecurityConfig {
 
 	@Autowired
 	private JwtFilter jwtFilter;
-	
+
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 		http // basic authentication start
-			.csrf(csrf -> csrf.disable())
-			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/hello").permitAll() // dont allow basic auth for
-				.requestMatchers("/user/**").permitAll() // this end point
-				.anyRequest().authenticated() // check all endpoints using basic auth
-			) // basic authentication end
-			.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-
+				.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth -> auth.requestMatchers("/hello").permitAll() // dont
+																														// allow
+																														// basic
+																														// auth
+																														// for
+						.requestMatchers("/user/**").permitAll() // this end point
+						.anyRequest().authenticated() // check all endpoints using basic auth
+				) // basic authentication end
+				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
 	}
@@ -45,12 +46,10 @@ public class SecurityConfig {
 	}
 
 	@Bean // 4
-	public AuthenticationManager authenticationManager(
-			UserDetailsService userDetailsService,
+	public AuthenticationManager authenticationManager(UserDetailsService userDetailsService,
 			PasswordEncoder passwordEncoder) {
 
-		DaoAuthenticationProvider daoAuthenticationProvider =
-				new DaoAuthenticationProvider(userDetailsService);
+		DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService);
 
 		daoAuthenticationProvider.setPasswordEncoder(passwordEncoder);
 		return new ProviderManager(daoAuthenticationProvider);
