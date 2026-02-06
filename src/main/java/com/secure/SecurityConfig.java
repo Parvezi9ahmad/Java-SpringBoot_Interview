@@ -1,5 +1,6 @@
 package com.secure;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -12,33 +13,45 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
-//1
+// 1
 public class SecurityConfig {
 
+	@Autowired
+	private JwtFilter jwtFilter;
+	
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 		http // basic authentication start
-				.authorizeHttpRequests(auth -> auth.requestMatchers("/hello").permitAll() // dont allow basic auth for
-						.requestMatchers("/user/**").permitAll() // this end point
-						.anyRequest().authenticated() // check all endpoints using basic auth
-				) // basic authentication end
-				.httpBasic(Customizer.withDefaults()); // or .formLogin()
+			.csrf(csrf -> csrf.disable())
+			.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/hello").permitAll() // dont allow basic auth for
+				.requestMatchers("/user/**").permitAll() // this end point
+				.anyRequest().authenticated() // check all endpoints using basic auth
+			) // basic authentication end
+			.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
 
 		return http.build();
 	}
 
-	/*
-	 * @Bean // 3 public UserDetailsService userDetailsService() { return new
-	 * UserService(); }
-	 */
+	@Bean // 3
+	public UserDetailsService userDetailsService() {
+		return new UserService();
+	}
 
 	@Bean // 4
-	public AuthenticationManager authenticationManager(UserDetailsService userDetailsService,PasswordEncoder passwordEncoder) {
-		DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService);
+	public AuthenticationManager authenticationManager(
+			UserDetailsService userDetailsService,
+			PasswordEncoder passwordEncoder) {
+
+		DaoAuthenticationProvider daoAuthenticationProvider =
+				new DaoAuthenticationProvider(userDetailsService);
+
 		daoAuthenticationProvider.setPasswordEncoder(passwordEncoder);
 		return new ProviderManager(daoAuthenticationProvider);
 	}
@@ -47,5 +60,4 @@ public class SecurityConfig {
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
-
 }
