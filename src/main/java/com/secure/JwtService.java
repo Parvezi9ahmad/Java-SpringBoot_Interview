@@ -2,6 +2,7 @@ package com.secure;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 import java.security.Key;
 
 import io.jsonwebtoken.security.Keys;
@@ -16,9 +17,11 @@ import io.jsonwebtoken.SignatureAlgorithm;
 public class JwtService {
 	public static final String SECRET = "mySuperSecretKeyForJwtSigning12345";
 
-	public String generateToken(String username) {
+	public String generateToken(String username, String role) {
+		Map<String, Object> claims = new HashMap<>();
+		claims.put("Role", role);
 		return Jwts.builder().setSubject(username).setIssuedAt(new Date())
-				.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30)).addClaims(new HashMap<>())
+				.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30)).addClaims(claims)
 				.signWith(getSignKey(), SignatureAlgorithm.HS256).compact();
 
 	}
@@ -39,7 +42,7 @@ public class JwtService {
 	public Date getExpiration(String token) {
 		return verifySignatureAndExractAllClaims(token).getExpiration();
 	}
-	
+
 	public Boolean isTokenExpired(String token) {
 		return getExpiration(token).before(new Date());
 	}

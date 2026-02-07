@@ -1,8 +1,11 @@
 package com.secure;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -26,8 +29,15 @@ public class UserService implements UserDetailsService {
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 		UserEntity user = getUserFromUserName(username);
 
+		List<SimpleGrantedAuthority> authorities=new ArrayList<>();
+		authorities.add(new SimpleGrantedAuthority(user.getRole().name()));
+		
+		user.getRole().getPermissions().forEach(permission->{
+			authorities.add(new SimpleGrantedAuthority(permission.name()));
+		});
+		
 		UserDetails userDetails = User.builder().username(user.getUsername()).password(user.getPassword())
-				.authorities(Collections.EMPTY_LIST).build();
+				.authorities(authorities).build();
 		return userDetails;
 	}
 }

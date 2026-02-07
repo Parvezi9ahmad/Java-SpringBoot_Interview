@@ -2,6 +2,8 @@ package com.secure;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -20,15 +22,19 @@ import lombok.Setter;
 public class UserEntity {
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name="username")
+	@Column(name = "username")
 	private String username;
 
-	@Column(name="password")
+	@Column(name = "password")
 	private String password;
 
-	@Column(name="is_active")
+	@Column(name = "is_active")
 	private Boolean isActive;
+
+	@Column(name = "role")
+	@Enumerated(EnumType.STRING)
+	private Role role;
 }

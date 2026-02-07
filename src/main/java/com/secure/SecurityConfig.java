@@ -3,10 +3,12 @@ package com.secure;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -17,6 +19,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
+
 // 1
 public class SecurityConfig {
 
@@ -33,6 +37,13 @@ public class SecurityConfig {
 																														// auth
 																														// for
 						.requestMatchers("/user/**").permitAll() // this end point
+						/*
+						 * .requestMatchers(HttpMethod.POST,"/rooms").hasAuthority("ROLE_ADMIN")
+						 * .requestMatchers(HttpMethod.GET,"/rooms").hasAnyAuthority("ROLE_ADMIN",
+						 * "ROLE_STAFF")
+						 * .requestMatchers(HttpMethod.GET,"/rooms/**").hasAnyAuthority("ROLE_ADMIN",
+						 * "ROLE_STAFF","ROLE_GUEST")
+						 */
 						.anyRequest().authenticated() // check all endpoints using basic auth
 				) // basic authentication end
 				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
